@@ -75,3 +75,10 @@
 input[type="search"]::-webkit-search-cancel-button { appearance: none; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Hoja de empaque: al imprimir solo se ve el documento */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  main { padding: 0 !important; max-width: none !important; }
+}

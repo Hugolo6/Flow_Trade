@@ -21,6 +21,12 @@ export const useCatalogStore = create((set, get) => ({
   banners: [],
   settings: fallbackSettings,
 
+  // Tras editar el catálogo desde el panel de administración
+  refresh: async () => {
+    set({ status: 'idle' })
+    await get().load()
+  },
+
   load: async () => {
     if (get().status !== 'idle') return
     set({ status: 'loading' })
@@ -28,8 +34,8 @@ export const useCatalogStore = create((set, get) => ({
     try {
       const [cats, prods, bans, sets] = await Promise.all([
         supabase.from('categories').select('*').order('sort_order'),
-        supabase.from('products').select('*, categories(slug), product_variants(*)').order('created_at'),
-        supabase.from('banners').select('*').order('sort_order'),
+        supabase.from('products').select('*, categories(slug), product_variants(*)').eq('is_active', true).order('created_at'),
+        supabase.from('banners').select('*').eq('is_active', true).order('sort_order'),
         supabase.from('store_settings').select('*'),
       ])
       const failed = [cats, prods, bans, sets].find((r) => r.error)

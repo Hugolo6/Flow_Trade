@@ -25,3 +25,17 @@ export function orderErrorMessage(error) {
   if (m.toLowerCase().includes('failed to fetch')) return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
   return 'No pudimos procesar tu pedido. Inténtalo de nuevo.'
 }
+
+// Errores de los paneles de administración y empaquetado
+export function staffErrorMessage(error) {
+  const m = error?.message ?? ''
+  if (m.includes('FORBIDDEN') || m.includes('row-level security') || m.includes('permission denied')) return 'Tu cuenta no tiene permiso para hacer este cambio.'
+  if (m.includes('TRACKING_REQUIRED')) return 'Indica la paquetería y el número de guía para marcar el envío.'
+  if (m.includes('INVALID_TRANSITION')) return 'Ese pedido ya cambió de estado. Actualiza la pantalla.'
+  if (m.includes('ORDER_NOT_FOUND')) return 'No se encontró el pedido.'
+  if (m.includes('products_slug_key') || (m.includes('duplicate key') && m.includes('slug'))) return 'Ya existe un producto con ese nombre en la URL (slug). Cámbialo.'
+  if (m.includes('product_variants_product_id_color_name_size_key')) return 'Hay dos variantes con el mismo color y talla.'
+  if (m.includes('compare_at_price')) return 'El precio anterior debe ser mayor que el precio actual.'
+  if (m.toLowerCase().includes('failed to fetch')) return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
+  return 'No pudimos guardar el cambio. Inténtalo de nuevo.'
+}
