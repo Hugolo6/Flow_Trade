@@ -96,6 +96,12 @@ export default function OrderDetail() {
                   </p>
                   {order.payment_reference && <p className="mt-2 font-mono text-[13px] text-muted">{order.payment_reference}</p>}
                 </div>
+                {order.tracking_number && (
+                  <div className="sm:col-span-2">
+                    <h2 className="text-sm text-muted">Seguimiento</h2>
+                    <p className="mt-1 font-medium">{order.carrier} · <span className="font-mono text-[15px]">{order.tracking_number}</span></p>
+                  </div>
+                )}
               </div>
             </div>
 

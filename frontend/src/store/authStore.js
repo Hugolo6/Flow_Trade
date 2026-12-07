@@ -11,6 +11,7 @@ let started = false
 export const useAuthStore = create((set, get) => ({
   ready: false,
   user: null,
+  role: null, // 'cliente' | 'admin' | 'empaquetado' (null mientras se consulta)
   recovery: false, // true cuando la persona llega desde el enlace de "olvidé mi contraseña"
 
   // Se puede llamar varias veces (React StrictMode): solo arranca una vez
@@ -18,13 +19,28 @@ export const useAuthStore = create((set, get) => ({
     if (started) return
     started = true
     if (!supabase) return set({ ready: true })
-    supabase.auth.getSession().then(({ data }) => set({ user: data.session?.user ?? null, ready: true }))
+    // El rol vive en profiles.role; solo se lee, la base de datos impide cambiarlo desde la app
+    const loadRole = async (user) => {
+      if (!user) return set({ role: null })
+      const { data } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+      if (get().user?.id === user.id) set({ role: data?.role ?? 'cliente' })
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user ?? null
+      set({ user, ready: true })
+      loadRole(user)
+    })
     supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user ?? null
+      const changed = user?.id !== get().user?.id
       set({
-        user: session?.user ?? null,
+        user,
         ready: true,
+        role: changed ? null : get().role,
         recovery: event === 'PASSWORD_RECOVERY' ? true : get().recovery,
       })
+      // No se consulta Supabase dentro del callback (puede bloquear la sesión)
+      if (changed) setTimeout(() => loadRole(user), 0)
     })
   },
 
@@ -76,6 +92,6 @@ export const useAuthStore = create((set, get) => ({
     // En un equipo compartido no debe quedar el carrito ni los favoritos de la sesión anterior
     useCartStore.getState().clear()
     useFavoritesStore.getState().reset()
-    set({ user: null, recovery: false })
+    set({ user: null, role: null, recovery: false })
   },
 }))

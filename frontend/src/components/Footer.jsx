@@ -76,7 +76,7 @@ function Newsletter() {
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-ink text-white">
+    <footer className="no-print mt-24 bg-ink text-white">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_repeat(3,1fr)_1.5fr] lg:px-8">
         <div>
           <Logo light />

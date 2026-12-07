@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ClipboardList, Heart, LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { ClipboardList, Heart, LogOut, Menu, PackageCheck, Search, ShoppingBag, Store, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/Logo'
 import { CategoryIcon } from '@/components/CategoryIcon'
@@ -64,6 +64,7 @@ function SearchBox({ id, className }) {
 function AccountButton() {
   const user = useAuthStore((s) => s.user)
   const signOut = useAuthStore((s) => s.signOut)
+  const role = useAuthStore((s) => s.role)
   const toast = useToastStore((s) => s.show)
   const navigate = useNavigate()
   const location = useLocation()
@@ -95,6 +96,12 @@ function AccountButton() {
         <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/pedidos')}><ClipboardList className="size-4" aria-hidden />Mis pedidos</DropdownMenuItem>
+        {role === 'admin' && (
+          <DropdownMenuItem onSelect={() => navigate('/admin')}><Store className="size-4" aria-hidden />Panel de administración</DropdownMenuItem>
+        )}
+        {(role === 'admin' || role === 'empaquetado') && (
+          <DropdownMenuItem onSelect={() => navigate('/empaque')}><PackageCheck className="size-4" aria-hidden />Panel de empaquetado</DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={async () => { await signOut(); toast('Cerraste sesión'); navigate('/') }}>
           <LogOut className="size-4" aria-hidden />Cerrar sesión
         </DropdownMenuItem>
@@ -111,7 +118,7 @@ export function Header() {
   const openCart = useCartStore((s) => s.open)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1320px] items-center gap-3 px-4 py-3 sm:px-6 lg:gap-7 lg:px-8">
         <Sheet>
           <SheetTrigger asChild>

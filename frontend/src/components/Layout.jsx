@@ -58,3 +58,23 @@ export function RequireAuth({ children }) {
   if (!user) return <Navigate to={`/iniciar-sesion?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return children
 }
+
+// Protege los paneles internos según el rol del perfil (admin / empaquetado)
+export function RequireRole({ roles, children }) {
+  const user = useAuthStore((s) => s.user)
+  const ready = useAuthStore((s) => s.ready)
+  const role = useAuthStore((s) => s.role)
+  const location = useLocation()
+  if (!ready || (user && role === null)) return <p className="py-24 text-center text-muted" role="status">Cargando…</p>
+  if (!user) return <Navigate to={`/iniciar-sesion?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  if (!roles.includes(role)) {
+    return (
+      <section className="mx-auto max-w-md py-24 text-center">
+        <h1 className="text-2xl font-bold">Sin acceso</h1>
+        <p className="mt-2 text-muted">Tu cuenta no tiene permiso para ver este panel.</p>
+        <a href="/" className="mt-6 inline-block text-sm font-semibold underline">Volver a la tienda</a>
+      </section>
+    )
+  }
+  return children
+}

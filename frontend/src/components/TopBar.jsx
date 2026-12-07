@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 export function TopBar() {
   return (
-    <div className="bg-ink text-[13px] text-white">
+    <div className="no-print bg-ink text-[13px] text-white">
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-1 px-4 py-2 text-center sm:grid-cols-[1fr_auto_1fr] sm:px-6 sm:text-left lg:px-8">
         <p className="hidden items-center gap-2 sm:flex"><Truck className="size-4" aria-hidden />Envío gratis en compras mayores a $999</p>
         <p className="flex items-center justify-center gap-2 font-medium"><BadgePercent className="size-4" aria-hidden />10% de descuento en tu primera compra</p>
